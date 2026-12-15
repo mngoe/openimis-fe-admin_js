@@ -32,8 +32,10 @@ const UserRolesPicker = ({
     { str: searchString },
   );
 
-  const roles = data?.role?.edges.map((edge) => edge.node) ?? [];
-  const uniqueValues = [...new Map(value?.map((role) => [role.id, role])).values()];
+  const roles = data?.role?.edges?.map((edge) => edge.node) ?? [];
+  const uniqueValues = [
+    ...new Map((Array.isArray(value) ? value : []).filter(Boolean).map((role) => [role.id, role])).values(),
+  ];
 
   return (
     <Autocomplete
