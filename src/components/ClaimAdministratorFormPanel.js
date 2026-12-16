@@ -40,15 +40,8 @@ const ClaimAdministratorFormPanel = (props) => {
   const isValid = !isLoading;
 
   useEffect(() => {
-    toggleUserRoles(
-      edited, 
-      data, 
-      isValid, 
-      isEnabled, 
-      hasClaimRole, 
-      onEditedChanged, 
-      CLAIM_ADMIN_IS_SYSTEM);
-  }, [isEnabled]);
+    toggleUserRoles(edited, data, isValid, isEnabled, hasClaimRole, onEditedChanged, CLAIM_ADMIN_IS_SYSTEM);
+  }, [isEnabled, isValid, data]);
 
   useEffect(() => {
     toggleSwitchButton(
