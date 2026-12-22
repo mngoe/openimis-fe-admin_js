@@ -49,7 +49,9 @@ const EnrolmentVillagesPicker = (props) => {
   const dispatch = useDispatch();
   const [items, setItems] = useState([]);
   const { formatMessage } = useTranslations("admin.EnrolmentZonesPicker", modulesManager);
-  const pickedDistrictsUuids = districts && districts.map((district) => district.uuid);
+  const pickedDistrictsUuids = Array.isArray(districts)
+    ? districts.map((district) => district?.uuid).filter(Boolean)
+    : [];
   const savedEOVillages = useSelector((store) => store.admin.user?.officerVillages);
   const isUserEdited = useSelector((store) => store.admin.user?.id);
   const [wasEmpty, setWasEmpty] = useState(false);
@@ -86,10 +88,8 @@ const EnrolmentVillagesPicker = (props) => {
   };
 
   const createRow = (parent) => {
-    const {
-      children: { edges },
-    } = parent;
-    const entities = edges?.map((edge) => edge.node) ?? [];
+    const edges = parent?.children?.edges ?? [];
+    const entities = edges.map((edge) => edge.node).filter(Boolean);
     const savedEntities = entities.filter((entity) =>
       savedEOVillages?.some((village) => entity.uuid === village?.uuid),
     );
@@ -149,8 +149,8 @@ const EnrolmentVillagesPicker = (props) => {
 
   useEffect(() => {
     if (fetchedDistrictMunAndVil) {
-      const createdRows = districtMunAndVil.map((mun) => createRow(mun));
-      const uniqueRows = createdRows.filter((row) => !items.some((i) => i.parent.uuid === row.parent.uuid));
+      const createdRows = (districtMunAndVil ?? []).map((mun) => createRow(mun));
+      const uniqueRows = createdRows.filter((row) => !items.some((i) => i?.parent?.uuid === row?.parent?.uuid));
       executeNewRows(createdRows, uniqueRows);
     }
   }, [districtMunAndVil]);

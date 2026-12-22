@@ -114,17 +114,24 @@ export const toggleUserType = (user, type) => {
 };
 
 export const toggleUserRoles = (edited, data, isValid, isEnabled, hasRole, onEditedChanged, roleIsSystem) => {
-  const roles = edited?.roles ?? [];
-  const role = data?.role.edges?.[0].node;
+  if (!edited) return;
+
+  const roles = edited.roles ?? [];
+  const role = data?.role?.edges?.[0]?.node;
 
   if (isValid && isEnabled && !hasRole) {
-    roles.push(role);
-    edited.roles = roles;
-    onEditedChanged({ ...edited });
+    if (!role) return;
+
+    if (!roles.some((tempRole) => tempRole?.isSystem === role.isSystem)) {
+      edited.roles = [...roles, role];
+      onEditedChanged({ ...edited });
+    }
   } else if (isValid && !isEnabled) {
-    const filteredRoles = roles.filter((tempRole) => tempRole.isSystem !== roleIsSystem);
-    edited.roles = filteredRoles;
-    onEditedChanged({ ...edited });
+    const filteredRoles = roles.filter((tempRole) => tempRole?.isSystem !== roleIsSystem);
+    if (filteredRoles.length !== roles.length) {
+      edited.roles = filteredRoles;
+      onEditedChanged({ ...edited });
+    }
   }
 };
 
